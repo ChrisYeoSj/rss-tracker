@@ -1,0 +1,57 @@
+name: Recompute pain themes
+
+# Manual-only. Use this after editing the merge prompt in src/themes.py to
+# refresh snapshots without re-running the full ingest pipeline. The daily
+# pipeline already recomputes themes per sector after each save_run.
+on:
+  workflow_dispatch:
+    inputs:
+      sectors:
+        description: 'Comma-separated sectors, or "all"'
+        default: "all"
+        required: true
+      computed_by:
+        description: 'How to label these history rows'
+        default: "backfill"
+        type: choice
+        options:
+          - backfill
+          - manual
+          - manual_revert
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    outputs:
+      sectors: ${{ steps.pick.outputs.sectors }}
+    steps:
+      - id: pick
+        run: |
+          if [ "${{ inputs.sectors }}" = "all" ]; then
+            echo 'sectors=["defense","healthcare","tech","ai","collectibles","finance","energy","legal","logistics","macro","general","investing"]' >> "$GITHUB_OUTPUT"
+          else
+            json=$(python3 -c 'import json,sys; print(json.dumps([s.strip() for s in sys.argv[1].split(",") if s.strip()]))' "${{ inputs.sectors }}")
+            echo "sectors=$json" >> "$GITHUB_OUTPUT"
+          fi
+
+  recompute:
+    needs: resolve
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        sector: ${{ fromJson(needs.resolve.outputs.sectors) }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Recompute — ${{ matrix.sector }}
+        run: python -m src.themes --sector ${{ matrix.sector }} --computed-by ${{ inputs.computed_by }}
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}

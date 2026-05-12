@@ -1,0 +1,174 @@
+# RSS sources grouped by sector. Every sector flows through the full
+# New Wave pipeline (extract problems → cluster → ideate → variant dedupe
+# → momentum). The same articles also get ticker-tagged and theme-matched
+# for /stocks, regardless of sector — so an investing-sourced article that
+# happens to surface a real operational pain still becomes a New Wave
+# idea, and a defense article that mentions LMT still surfaces in HALO.
+#
+# The pipeline loader globs config/sources*.yaml at startup; if you ever
+# need a stocks-only routing pattern (sectors that skip extract/cluster/
+# ideate), add a separate sources-stocks.yaml plus a STOCKS_ONLY_SECTORS
+# set in src/main.py and web/components/Filters.tsx.
+#
+# Reddit feeds are a deliberate part of the mix — mainstream news skews
+# toward press releases and policy, while subreddits surface direct user
+# pain language ("my X keeps breaking because of Y") that's much closer to
+# the kind of problem an idea can actually address. New sectors should keep
+# this 1-2 news + 1-2 forum balance.
+#
+# To add a New Wave sector: add it here, then update
+# .github/workflows/daily.yml matrix and the NEW_WAVE_SECTORS list in
+# web/components/Filters.tsx, then run:  python -m src.main --sector <name>
+# Feeds that fail to load are logged and skipped; the pipeline continues.
+
+defense:
+  - name: Breaking Defense
+    url: https://breakingdefense.com/feed/
+  - name: Defense News
+    url: https://www.defensenews.com/arc/outboundfeeds/rss/?outputType=xml
+  - name: r/CredibleDefense
+    url: https://www.reddit.com/r/CredibleDefense/.rss
+  - name: r/WarCollege
+    url: https://www.reddit.com/r/WarCollege/.rss
+
+healthcare:
+  - name: STAT News
+    url: https://www.statnews.com/feed/
+  - name: MedCity News
+    url: https://medcitynews.com/feed/
+  - name: r/medicine
+    url: https://www.reddit.com/r/medicine/.rss
+  - name: r/nursing
+    url: https://www.reddit.com/r/nursing/.rss
+
+tech:
+  - name: Hacker News Frontpage
+    url: https://hnrss.org/frontpage
+  - name: TechCrunch
+    url: https://techcrunch.com/feed/
+  - name: r/devops
+    url: https://www.reddit.com/r/devops/.rss
+  - name: r/sysadmin
+    url: https://www.reddit.com/r/sysadmin/.rss
+  - name: r/ExperiencedDevs
+    url: https://www.reddit.com/r/ExperiencedDevs/.rss
+
+ai:
+  - name: MIT Technology Review — AI
+    url: https://www.technologyreview.com/topic/artificial-intelligence/feed
+  - name: VentureBeat AI
+    url: https://venturebeat.com/category/ai/feed/
+
+collectibles:
+  - name: r/PokeInvesting
+    url: https://www.reddit.com/r/PokeInvesting/.rss
+  - name: r/mtgfinance
+    url: https://www.reddit.com/r/mtgfinance/.rss
+  - name: Pika Stocks
+    url: https://api.pikastocks.com/news/feed
+  - name: MTGStocks News
+    url: https://api.mtgstocks.com/news/feed
+  - name: Robb Report
+    url: https://robbreport.com/feed/
+
+# Banking, payments, capital markets, fintech, retail investing.
+finance:
+  - name: Finextra
+    url: https://www.finextra.com/rss/
+  - name: American Banker
+    url: https://www.americanbanker.com/feed
+  - name: r/fintech
+    url: https://www.reddit.com/r/fintech/.rss
+  - name: r/personalfinance
+    url: https://www.reddit.com/r/personalfinance/.rss
+
+# Grid, batteries, EVs, oil/gas, renewables, climate adaptation.
+energy:
+  - name: Canary Media
+    url: https://www.canarymedia.com/feed
+  - name: Inside Climate News
+    url: https://insideclimatenews.org/feed/
+  - name: r/RenewableEnergy
+    url: https://www.reddit.com/r/RenewableEnergy/.rss
+  - name: r/energy
+    url: https://www.reddit.com/r/energy/.rss
+
+# Law firms, regulation, contract automation, compliance.
+legal:
+  - name: Above the Law
+    url: https://abovethelaw.com/feed/
+  - name: JD Supra
+    url: https://www.jdsupra.com/post-feed/
+  - name: r/biglaw
+    url: https://www.reddit.com/r/biglaw/.rss
+  - name: r/Lawyertalk
+    url: https://www.reddit.com/r/Lawyertalk/.rss
+
+# Freight, warehousing, ports, customs, last-mile.
+logistics:
+  - name: Freightwaves
+    url: https://www.freightwaves.com/news/feed
+  - name: Supply Chain Dive
+    url: https://www.supplychaindive.com/feeds/news/
+  - name: r/logistics
+    url: https://www.reddit.com/r/logistics/.rss
+  - name: r/supplychain
+    url: https://www.reddit.com/r/supplychain/.rss
+
+# Investing-specific feeds — practitioner forums where retail and pro
+# investors discuss specific tickers and theses. Most posts are stock
+# analysis that yields no actionable problem (extract returns empty), so
+# the New Wave path produces few ideas here. The few that DO come through
+# are valuable signals — operational pain articulated by people closest
+# to the names. Same articles drive /stocks theme matching.
+investing:
+  - name: r/ValueInvesting
+    url: https://www.reddit.com/r/ValueInvesting/.rss
+  - name: r/SecurityAnalysis
+    url: https://www.reddit.com/r/SecurityAnalysis/.rss
+  - name: r/investing
+    url: https://www.reddit.com/r/investing/.rss
+  - name: r/StockMarket
+    url: https://www.reddit.com/r/StockMarket/.rss
+  - name: r/stocks
+    url: https://www.reddit.com/r/stocks/.rss
+  - name: r/dividends
+    url: https://www.reddit.com/r/dividends/.rss
+
+# Macroeconomy + labor markets. Tracks economy-wide shifts (rates, inflation,
+# employment, demographics) that create why-nows for B2B opportunities.
+macro:
+  - name: Marketplace
+    url: https://www.marketplace.org/feed/main/
+  - name: r/Economics
+    url: https://www.reddit.com/r/Economics/.rss
+  - name: r/macroeconomics
+    url: https://www.reddit.com/r/macroeconomics/.rss
+  - name: r/jobs
+    url: https://www.reddit.com/r/jobs/.rss
+  - name: r/recruitinghell
+    url: https://www.reddit.com/r/recruitinghell/.rss
+
+# Catch-all for pain that doesn't fit any of the dedicated sectors above —
+# small business operations, marketing, HR, real estate, hospitality, retail,
+# consumer services, etc. The feeds are deliberately practitioner- and
+# operator-leaning (subreddits where people complain about the actual job)
+# rather than headline-news, since "broad news" tends to produce too much
+# unfocused noise for the extract stage.
+#
+# If a topic from here recurs and seems worth dedicated coverage, promote it
+# to its own sector and prune those feeds from this list — keep this bucket
+# narrow on purpose.
+general:
+  - name: r/Entrepreneur
+    url: https://www.reddit.com/r/Entrepreneur/.rss
+  - name: r/smallbusiness
+    url: https://www.reddit.com/r/smallbusiness/.rss
+  - name: r/HumanResources
+    url: https://www.reddit.com/r/HumanResources/.rss
+  - name: r/marketing
+    url: https://www.reddit.com/r/marketing/.rss
+  - name: r/RealEstate
+    url: https://www.reddit.com/r/RealEstate/.rss
+  - name: Inc Magazine
+    url: https://www.inc.com/rss/most-popular.xml

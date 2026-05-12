@@ -1,0 +1,42 @@
+name: Daily pipeline
+
+on:
+  schedule:
+    # Twice daily, 12h apart.
+    # 01:00 UTC = evening ET (previous day); 13:00 UTC = morning ET.
+    - cron: "0 1,13 * * *"
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        sector:
+          - defense
+          - healthcare
+          - tech
+          - ai
+          - collectibles
+          - finance
+          - energy
+          - legal
+          - logistics
+          - macro
+          - general
+          - investing
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Run pipeline — ${{ matrix.sector }}
+        run: python -m src.main --sector ${{ matrix.sector }}
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}

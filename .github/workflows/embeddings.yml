@@ -1,0 +1,39 @@
+name: Backfill embeddings
+
+# Manual-only. The daily pipeline embeds new ideas + clusters inline;
+# this workflow fills in legacy rows so match_ideas / match_clusters have
+# a complete searchable corpus. Re-run with the same target until the
+# limit pulls nothing — each run processes up to `limit` rows per target.
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Which table to backfill"
+        default: "all"
+        type: choice
+        options:
+          - ideas
+          - clusters
+          - all
+      limit:
+        description: "Max rows to embed per target this run"
+        default: "2000"
+        required: true
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Backfill embeddings
+        run: python -m src.embeddings --target ${{ inputs.target }} --limit ${{ inputs.limit }}
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
