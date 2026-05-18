@@ -28,7 +28,7 @@ jobs:
       - id: pick
         run: |
           if [ "${{ inputs.sectors }}" = "all" ]; then
-            echo 'sectors=["defense","healthcare","tech","ai","collectibles","finance","energy","legal","logistics","macro","general","investing"]' >> "$GITHUB_OUTPUT"
+            echo 'sectors=["defense","healthcare","tech","ai","collectibles","finance","energy","legal","logistics","macro","general","investing","singapore"]' >> "$GITHUB_OUTPUT"
           else
             json=$(python3 -c 'import json,sys; print(json.dumps([s.strip() for s in sys.argv[1].split(",") if s.strip()]))' "${{ inputs.sectors }}")
             echo "sectors=$json" >> "$GITHUB_OUTPUT"

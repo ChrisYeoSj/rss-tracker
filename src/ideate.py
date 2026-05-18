@@ -58,7 +58,8 @@ Output schema:
       "profitability_score": <integer 1-5>,
       "complexity_score": <integer 1-5>,
       "time_to_market_score": <integer 1-5>,
-      "notes": "<caveats, open questions, things you don't know>"
+      "notes": "<caveats, open questions, things you don't know>",
+      "tags": ["<2-5 short tags at the idea level — product category, business-model shape, customer archetype, motion (PLG / sales-led), specific tech wedge. Different abstraction than cluster tags: cluster tags describe the underlying problem space; idea tags describe THIS proposed product. Examples: 'vertical SaaS', 'workflow tool', 'API-first', 'compliance-led', 'SMB self-serve', 'data co-op'>"]
     }
   ]
 }
@@ -90,6 +91,7 @@ def generate_ideas(
     payload = {
         "cluster_theme": cluster.theme,
         "cluster_description": cluster.description,
+        "cluster_tags": cluster.tags or [],
         "recurrence_count": cluster.recurrence_count,
         "severity_avg": cluster.severity_avg,
         "problems": [

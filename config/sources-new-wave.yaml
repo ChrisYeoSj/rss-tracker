@@ -172,3 +172,18 @@ general:
     url: https://www.reddit.com/r/RealEstate/.rss
   - name: Inc Magazine
     url: https://www.inc.com/rss/most-popular.xml
+
+# Singapore-specific pain + opportunity. Distinct from the other (mostly
+# US-centric) industry sectors — this one is geo-bounded rather than
+# industry-bounded, so a single cluster might span fintech, housing,
+# career, or healthcare as long as the framing is SG-specific. Useful
+# for surfacing local market gaps that don't fit a generic sector.
+singapore:
+  - name: r/SgHENRY
+    url: https://www.reddit.com/r/SgHENRY/.rss
+  - name: r/askSingapore
+    url: https://www.reddit.com/r/askSingapore/.rss
+  - name: r/singaporefi
+    url: https://www.reddit.com/r/singaporefi/.rss
+  - name: r/singapore
+    url: https://www.reddit.com/r/singapore/.rss

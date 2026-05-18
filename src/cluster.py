@@ -30,7 +30,8 @@ Output schema:
       "description": "<1-2 sentences: what's common across the problems in this cluster>",
       "problem_indices": [<integer indices>],
       "recurrence_count": <integer: how many problems are in this cluster>,
-      "severity_avg": <float: average severity of problems in cluster>
+      "severity_avg": <float: average severity of problems in cluster>,
+      "tags": ["<2-5 short tags at the cluster level — market patterns, business-model categories, customer types, regulatory regimes. Different abstraction than the per-problem tags: think 'GTM', 'platform shift', 'compliance', 'distribution moat', not the surface noun of any single problem>"]
     }
   ]
 }
@@ -46,6 +47,10 @@ class Cluster:
     problem_indices: list[int]
     recurrence_count: int
     severity_avg: float
+    # Tags emitted by the cluster LLM. storage.save_run merges these
+    # with the union of contributing problems' tags before writing,
+    # producing the final clusters.tags value.
+    tags: list[str] | None = None
     # Set by the cluster dedup pass in main.py before save_run. Variants
     # ride on the same dataclass so storage.py can write the columns
     # without a parallel structure. None on canonicals.
@@ -85,6 +90,12 @@ def cluster_problems(problems: list[Problem]) -> list[Cluster]:
             indices = [int(i) for i in c["problem_indices"] if 0 <= int(i) < n]
             if not indices:
                 continue
+            raw_tags = c.get("tags") or []
+            tags = (
+                [str(t).strip() for t in raw_tags if isinstance(t, str) and t.strip()]
+                if isinstance(raw_tags, list)
+                else []
+            )
             clusters.append(
                 Cluster(
                     theme=c["theme"],
@@ -92,6 +103,7 @@ def cluster_problems(problems: list[Problem]) -> list[Cluster]:
                     problem_indices=indices,
                     recurrence_count=int(c.get("recurrence_count", len(indices))),
                     severity_avg=float(c.get("severity_avg", 0.0)),
+                    tags=tags,
                 )
             )
         except (KeyError, TypeError, ValueError) as e:

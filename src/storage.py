@@ -77,6 +77,7 @@ def save_run(
             problem_id_by_idx[idx] = row["id"]
 
     cluster_id_by_theme: dict[str, str] = {}
+    cluster_tags_by_theme: dict[str, list[str]] = {}
     inserted_clusters: list[dict] = []
     for c in clusters:
         ref_ids = [
@@ -84,6 +85,17 @@ def save_run(
             for i in c.problem_indices
             if i in problem_id_by_idx
         ]
+        # Path 1 (aggregate up) + Path 2 (LLM emit) combine here. The
+        # cluster's final tags are the union of every contributing
+        # problem's tags plus whatever the cluster LLM emitted for this
+        # cluster specifically. _merge_tags dedupes case-insensitively
+        # while preserving the original casing of the first occurrence.
+        contributing_problem_tags: list[str] = []
+        for i in c.problem_indices:
+            if i < len(problems):
+                contributing_problem_tags.extend(problems[i].tags or [])
+        cluster_tags = _merge_tags(contributing_problem_tags, c.tags or [])
+
         result = (
             client.table("clusters")
             .insert(
@@ -95,6 +107,7 @@ def save_run(
                     "recurrence_count": c.recurrence_count,
                     "severity_avg": c.severity_avg,
                     "problem_ids": ref_ids,
+                    "tags": cluster_tags,
                     # Variant management — set by main.py's cluster dedup
                     # pass. None on canonicals; uuid on variants.
                     "canonical_cluster_id": c.canonical_cluster_id,
@@ -113,6 +126,7 @@ def save_run(
             inserted_clusters.append(row)
             if not c.canonical_cluster_id:
                 cluster_id_by_theme[c.theme] = row["id"]
+                cluster_tags_by_theme[c.theme] = cluster_tags
 
     _attach_cluster_variants(client, inserted_clusters)
 
@@ -121,7 +135,12 @@ def save_run(
         cluster_id = cluster_id_by_theme.get(theme)
         if not cluster_id:
             continue
+        parent_cluster_tags = cluster_tags_by_theme.get(theme, [])
         for idea in ideas:
+            raw_idea_tags = idea.get("tags") or []
+            if not isinstance(raw_idea_tags, list):
+                raw_idea_tags = []
+            idea_tags = _merge_tags(parent_cluster_tags, raw_idea_tags)
             idea_rows.append(
                 {
                     "cluster_id": cluster_id,
@@ -142,6 +161,7 @@ def save_run(
                     "complexity_score": idea.get("complexity_score"),
                     "time_to_market_score": idea.get("time_to_market_score"),
                     "notes": idea.get("notes", ""),
+                    "tags": idea_tags,
                     # Variant management — set by the dedup pass in main.py.
                     # Both fields default to None when dedup is disabled or
                     # the model decided this is a novel idea.
@@ -154,6 +174,32 @@ def save_run(
         _attach_variants(client, result.data or [])
 
     return run_id
+
+
+def _merge_tags(*sources: list[str]) -> list[str]:
+    """Union tags from any number of sources, deduping case-insensitively
+    while preserving the original casing of the first occurrence. Order
+    is stable (first-seen wins both for casing and position).
+
+    Used at the cluster/idea write path to combine inherited tags (from
+    contributing problems / parent cluster) with LLM-emitted tags from
+    the current stage's prompt.
+    """
+    seen: dict[str, str] = {}
+    out: list[str] = []
+    for src in sources:
+        for raw in src or []:
+            if not isinstance(raw, str):
+                continue
+            t = raw.strip()
+            if not t:
+                continue
+            key = t.lower()
+            if key in seen:
+                continue
+            seen[key] = t
+            out.append(t)
+    return out
 
 
 def _attach_cluster_variants(client: Client, inserted: list[dict]) -> None:
