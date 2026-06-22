@@ -71,6 +71,24 @@ collectibles:
   - name: Robb Report
     url: https://robbreport.com/feed/
 
+# Skincare, makeup, cosmetics, fragrance, and beauty DTC/retail. The
+# industry feeds (Beauty Independent, Glossy, WWD) track brand launches,
+# funding, and retail shifts; the subreddits surface direct consumer pain
+# ("this broke me out", routine/ingredient frustration) plus indie-founder
+# operational gripes — the raw pain language the extract stage turns into
+# ideas. Keeps the 1-2 news + 1-2 forum balance.
+beauty:
+  - name: Beauty Independent
+    url: https://www.beautyindependent.com/feed/
+  - name: Glossy
+    url: https://www.glossy.co/beauty/feed/
+  - name: WWD Beauty
+    url: https://wwd.com/beauty-industry-news/feed/
+  - name: r/SkincareAddiction
+    url: https://www.reddit.com/r/SkincareAddiction/.rss
+  - name: r/Indiemakeupandmore
+    url: https://www.reddit.com/r/Indiemakeupandmore/.rss
+
 # Banking, payments, capital markets, fintech, retail investing.
 finance:
   - name: Finextra
