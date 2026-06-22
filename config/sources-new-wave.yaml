@@ -26,6 +26,10 @@ defense:
     url: https://breakingdefense.com/feed/
   - name: Defense News
     url: https://www.defensenews.com/arc/outboundfeeds/rss/?outputType=xml
+  - name: Defense Daily
+    url: https://www.defensedaily.com/feed/
+  - name: Defense One
+    url: https://www.defenseone.com/rss/all/
   - name: r/CredibleDefense
     url: https://www.reddit.com/r/CredibleDefense/.rss
   - name: r/WarCollege
@@ -68,8 +72,29 @@ collectibles:
     url: https://api.pikastocks.com/news/feed
   - name: MTGStocks News
     url: https://api.mtgstocks.com/news/feed
-  - name: Robb Report
-    url: https://robbreport.com/feed/
+  # Watches — Hodinkee and SJX cover vintage and auction/market results
+  # heavily; r/vintagewatches is the collector community.
+  - name: Hodinkee
+    url: https://www.hodinkee.com/articles.rss
+  - name: SJX Watches
+    url: https://watchesbysjx.com/feed/
+  - name: r/vintagewatches
+    url: https://www.reddit.com/r/vintagewatches/.rss
+
+# Skincare, cosmetics, makeup, fragrance, haircare — both the consumer
+# product side and the salon/spa professional side. r/SkincareAddiction
+# carries consumer pain (routines and products that don't work); r/Esthetics
+# is the practitioner angle (estheticians on the day-to-day of the job),
+# which is closest to the operator pain the extract stage feeds on.
+beauty:
+  - name: Glossy
+    url: https://glossy.co/feed/
+  - name: Beauty Independent
+    url: https://www.beautyindependent.com/feed/
+  - name: r/SkincareAddiction
+    url: https://www.reddit.com/r/SkincareAddiction/.rss
+  - name: r/Esthetics
+    url: https://www.reddit.com/r/Esthetics/.rss
 
 # Banking, payments, capital markets, fintech, retail investing.
 finance:
